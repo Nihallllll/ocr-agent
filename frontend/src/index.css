@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  @apply bg-gray-50 text-gray-900;
+}
+
+.dark body {
+  @apply bg-gray-900 text-gray-100;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-200;
+}
+
+.dark ::-webkit-scrollbar-track {
+  @apply bg-gray-700;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-400 rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-500;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  @apply bg-gray-500;
+}
+
+/* TipTap Editor Styles */
+.tiptap-editor {
+  @apply min-h-[500px] outline-none;
+}
+
+.tiptap-editor p {
+  @apply mb-2;
+}
+
+.tiptap-editor h1 {
+  @apply text-3xl font-bold mb-4;
+}
+
+.tiptap-editor h2 {
+  @apply text-2xl font-bold mb-3;
+}
+
+.tiptap-editor h3 {
+  @apply text-xl font-bold mb-2;
+}
+
+.tiptap-editor ul {
+  @apply list-disc list-inside mb-2;
+}
+
+.tiptap-editor ol {
+  @apply list-decimal list-inside mb-2;
+}
+
+.tiptap-editor blockquote {
+  @apply border-l-4 border-gray-300 pl-4 italic my-2;
+}
+
+.tiptap-editor code {
+  @apply bg-gray-200 dark:bg-gray-700 px-1 rounded;
+}
+
+.tiptap-editor pre {
+  @apply bg-gray-200 dark:bg-gray-700 p-4 rounded my-2 overflow-x-auto;
+}
+
+/* Canvas container */
+.canvas-container {
+  @apply relative w-full h-full;
+}
+
+/* Selection rectangle on canvas */
+.selection-rect {
+  stroke: #0ea5e9;
+  stroke-width: 2;
+  fill: rgba(14, 165, 233, 0.1);
+  stroke-dasharray: 5, 5;
+}
+
+/* Extraction output box */
+.extraction-box {
+  @apply bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4;
+}
+
+/* Math rendering container */
+.math-preview {
+  @apply p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border;
+}
+
+/* Toolbar buttons */
+.toolbar-btn {
+  @apply p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors;
+}
+
+.toolbar-btn.active {
+  @apply bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400;
+}
+
+/* Panel styles */
+.panel {
+  @apply bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg;
+}
+
+/* Loading spinner */
+.spinner {
+  @apply animate-spin rounded-full border-4 border-gray-300 border-t-primary-500;
+}
