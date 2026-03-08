@@ -131,3 +131,117 @@ body {
 .spinner {
   @apply animate-spin rounded-full border-4 border-gray-300 border-t-primary-500;
 }
+
+/* CKEditor Container Styles */
+.ckeditor-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ckeditor-container .ck-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ckeditor-container .ck-editor__main {
+  flex: 1;
+  overflow: auto;
+}
+
+.ckeditor-container .ck-editor__editable {
+  min-height: 500px;
+  padding: 1rem 2rem;
+}
+
+.ckeditor-container .ck-toolbar {
+  flex-wrap: wrap;
+}
+
+/* CKEditor Dark Mode */
+.ckeditor-dark .ck.ck-editor__main > .ck-editor__editable {
+  background-color: #1f2937;
+  color: #f3f4f6;
+}
+
+.ckeditor-dark .ck.ck-toolbar {
+  background-color: #374151;
+  border-color: #4b5563;
+}
+
+.ckeditor-dark .ck.ck-button {
+  color: #f3f4f6;
+}
+
+.ckeditor-dark .ck.ck-button:hover {
+  background-color: #4b5563;
+}
+
+.ckeditor-dark .ck.ck-dropdown__panel {
+  background-color: #374151;
+  border-color: #4b5563;
+}
+
+/* Math Plugin Styles */
+.ck-content .math-tex {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 0.2em;
+}
+
+.ck-content .math-tex[data-display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+  padding: 0.5em;
+  background-color: rgba(0, 0, 0, 0.02);
+  border-radius: 4px;
+}
+
+.ckeditor-dark .ck-content .math-tex[data-display="true"] {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Math container for rendered KaTeX */
+.ck-content .math-container {
+  text-align: center;
+  padding: 1em 0;
+  margin: 0.5em 0;
+}
+
+.ck-content .math-container .katex {
+  font-size: 1.3em;
+}
+
+.ck-content .math-container .katex-display {
+  margin: 0;
+}
+
+/* Style the raw-html-embed to look nice */
+.ck-content .raw-html-embed {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.ck-content .raw-html-embed__preview {
+  background: transparent !important;
+}
+
+/* Math popup preview */
+.math-popup {
+  padding: 1rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.math-preview {
+  padding: 0.5rem 1rem;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+

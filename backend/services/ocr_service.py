@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 _paddle_ocr = None
 _easy_ocr = None
 _pix2tex_model = None
+_pix2text_model = None
 
 
 def get_paddle_ocr():
@@ -63,6 +64,17 @@ def get_pix2tex():
         _pix2tex_model = LatexOCR()
         logger.info("pix2tex initialized successfully")
     return _pix2tex_model
+
+
+def get_pix2text():
+    """Get or initialize pix2text instance (breezedeus)."""
+    global _pix2text_model
+    if _pix2text_model is None:
+        logger.info("Initializing pix2text...")
+        from pix2text import Pix2Text
+        _pix2text_model = Pix2Text.from_config()
+        logger.info("pix2text initialized successfully")
+    return _pix2text_model
 
 
 def decode_base64_image(base64_string: str) -> Image.Image:
@@ -177,10 +189,34 @@ def run_pix2tex(image: Image.Image) -> str:
             image = image.resize(new_size, Image.LANCZOS)
         
         latex = model(image)
+        
+        # Return the raw LaTeX output - don't modify it
         return str(latex)
     
     except Exception as e:
         logger.error(f"pix2tex error: {e}\n{traceback.format_exc()}")
+        raise
+
+
+def run_pix2text_text(image: Image.Image) -> str:
+    """Run pix2text on image and return extracted text."""
+    try:
+        model = get_pix2text()
+        result = model.recognize_text(image, return_text=True)
+        return str(result) if result else ""
+    except Exception as e:
+        logger.error(f"pix2text text error: {e}\n{traceback.format_exc()}")
+        raise
+
+
+def run_pix2text_formula(image: Image.Image) -> str:
+    """Run pix2text on image and return LaTeX formula."""
+    try:
+        model = get_pix2text()
+        result = model.recognize_formula(image, return_text=True)
+        return str(result) if result else ""
+    except Exception as e:
+        logger.error(f"pix2text formula error: {e}\n{traceback.format_exc()}")
         raise
 
 
@@ -215,6 +251,8 @@ def extract_text(base64_image: str, model: str = "easyocr") -> Tuple[str, Option
             text = run_paddle_ocr(image)
         elif model == "easyocr":
             text = run_easy_ocr(image)
+        elif model == "pix2text":
+            text = run_pix2text_text(image)
         else:
             return "", f"Unknown text model: {model}"
         
@@ -227,19 +265,27 @@ def extract_text(base64_image: str, model: str = "easyocr") -> Tuple[str, Option
         return "", error_msg
 
 
-def extract_formula(base64_image: str) -> Tuple[str, Optional[str], Optional[str]]:
+def extract_formula(base64_image: str, model: str = "pix2tex") -> Tuple[str, Optional[str], Optional[str]]:
     """
-    Extract formula from image using pix2tex.
+    Extract formula from image using pix2tex or pix2text.
+    
+    Args:
+        base64_image: Base64 encoded image
+        model: Formula OCR model - "pix2tex" or "pix2text"
     
     Returns:
         Tuple of (latex, mathml, error_message)
     """
     try:
-        logger.info("Extracting formula with pix2tex")
+        logger.info(f"Extracting formula with {model}")
         image = decode_base64_image(base64_image)
         logger.info(f"Image decoded: {image.size}, mode: {image.mode}")
         
-        latex = run_pix2tex(image)
+        if model == "pix2text":
+            latex = run_pix2text_formula(image)
+        else:
+            latex = run_pix2tex(image)
+        
         logger.info(f"Extracted LaTeX: {latex}")
         
         mathml = latex_to_mathml(latex)
@@ -267,6 +313,8 @@ def preload_models(models: list = None):
                 get_easy_ocr()
             elif model == "pix2tex":
                 get_pix2tex()
+            elif model == "pix2text":
+                get_pix2text()
         except Exception as e:
             logger.warning(f"Failed to preload {model}: {e}")
     
@@ -278,7 +326,8 @@ def check_model_availability() -> dict:
     availability = {
         "paddleocr": False,
         "easyocr": False,
-        "pix2tex": False
+        "pix2tex": False,
+        "pix2text": False,
     }
     
     try:
@@ -296,6 +345,12 @@ def check_model_availability() -> dict:
     try:
         from pix2tex.cli import LatexOCR
         availability["pix2tex"] = True
+    except ImportError:
+        pass
+    
+    try:
+        from pix2text import Pix2Text
+        availability["pix2text"] = True
     except ImportError:
         pass
     

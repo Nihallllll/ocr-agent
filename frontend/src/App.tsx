@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import ImagePanel from './components/ImagePanel';
-import EditorPanel from './components/EditorPanel';
+import CKEditorPanel from './components/CKEditorPanel';
 import ExtractionBox from './components/ExtractionBox';
 import PageManager from './components/PageManager';
 import { useStore } from './store';
@@ -63,7 +63,7 @@ function App() {
 
         {/* Right Panel - Editor */}
         <div className="w-1/2 flex flex-col">
-          <EditorPanel />
+          <CKEditorPanel />
         </div>
       </main>
     </div>

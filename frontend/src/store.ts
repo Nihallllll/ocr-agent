@@ -44,8 +44,12 @@ interface AppState {
   setSelectionMode: (mode: 'text' | 'formula') => void;
 
   // OCR Model
-  textModel: 'paddleocr' | 'easyocr';
-  setTextModel: (model: 'paddleocr' | 'easyocr') => void;
+  textModel: 'paddleocr' | 'easyocr' | 'pix2text';
+  setTextModel: (model: 'paddleocr' | 'easyocr' | 'pix2text') => void;
+
+  // Formula Model
+  formulaModel: 'pix2tex' | 'pix2text';
+  setFormulaModel: (model: 'pix2tex' | 'pix2text') => void;
 
   // Extraction result
   extractionResult: ExtractionResult | null;
@@ -76,6 +80,14 @@ interface AppState {
   setIsSaving: (saving: boolean) => void;
   isExporting: boolean;
   setIsExporting: (exporting: boolean) => void;
+
+  // Word export
+  wordExportPath: string;
+  setWordExportPath: (path: string) => void;
+  wordExportFileName: string;
+  setWordExportFileName: (name: string) => void;
+  showWordExportDialog: boolean;
+  setShowWordExportDialog: (show: boolean) => void;
 }
 
 export const useStore = create<AppState>()(
@@ -96,6 +108,10 @@ export const useStore = create<AppState>()(
       // OCR Model - default to easyocr as it's more reliable
       textModel: 'easyocr',
       setTextModel: (model) => set({ textModel: model }),
+
+      // Formula Model - default to pix2tex
+      formulaModel: 'pix2tex',
+      setFormulaModel: (model) => set({ formulaModel: model }),
 
       // Extraction result
       extractionResult: null,
@@ -126,12 +142,22 @@ export const useStore = create<AppState>()(
       setIsSaving: (saving) => set({ isSaving: saving }),
       isExporting: false,
       setIsExporting: (exporting) => set({ isExporting: exporting }),
+
+      // Word export
+      wordExportPath: '',
+      setWordExportPath: (path) => set({ wordExportPath: path }),
+      wordExportFileName: '',
+      setWordExportFileName: (name) => set({ wordExportFileName: name }),
+      showWordExportDialog: false,
+      setShowWordExportDialog: (show) => set({ showWordExportDialog: show }),
     }),
     {
       name: 'ocr-agent-storage',
       partialize: (state) => ({
         darkMode: state.darkMode,
         textModel: state.textModel,
+        formulaModel: state.formulaModel,
+        wordExportPath: state.wordExportPath,
       }),
     }
   )

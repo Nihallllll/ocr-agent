@@ -138,4 +138,69 @@ export const exportApi = {
   },
 };
 
+// Word Document API
+export interface ContentBlock {
+  type: 'heading' | 'paragraph' | 'formula';
+  content: string;
+  level?: number;
+}
+
+export interface WordExportResponse {
+  success: boolean;
+  message: string;
+  file_path?: string;
+}
+
+export const wordApi = {
+  // Get default documents folder path
+  getDefaultPath: async (): Promise<{ path: string; exists: boolean }> => {
+    const response = await api.get('/word/default-path');
+    return response.data;
+  },
+
+  // Validate if a path exists and is writable
+  validatePath: async (path: string): Promise<{
+    path: string;
+    exists: boolean;
+    is_directory: boolean;
+    writable: boolean;
+    error?: string;
+  }> => {
+    const response = await api.post(`/word/validate-path?path=${encodeURIComponent(path)}`);
+    return response.data;
+  },
+
+  // Create a Word document with content blocks
+  createDocument: async (
+    filePath: string,
+    fileName: string,
+    contentBlocks: ContentBlock[],
+    title?: string
+  ): Promise<WordExportResponse> => {
+    const response = await api.post('/word/create', {
+      file_path: filePath,
+      file_name: fileName,
+      content_blocks: contentBlocks,
+      title: title,
+    });
+    return response.data;
+  },
+
+  // Quick export - simplified content export
+  quickExport: async (
+    filePath: string,
+    fileName: string,
+    content: string,
+    contentType: 'text' | 'formula' = 'text'
+  ): Promise<WordExportResponse> => {
+    const response = await api.post('/word/quick-export', {
+      file_path: filePath,
+      file_name: fileName,
+      content: content,
+      content_type: contentType,
+    });
+    return response.data;
+  },
+};
+
 export default api;

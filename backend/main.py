@@ -8,7 +8,7 @@ import os
 
 from .config import settings
 from .database import init_db
-from .routers import ocr, documents, export
+from .routers import ocr, documents, export, word
 
 # Configure logging
 logging.basicConfig(
@@ -66,6 +66,7 @@ app.add_middleware(
 app.include_router(ocr.router, prefix="/api")
 app.include_router(documents.router, prefix="/api")
 app.include_router(export.router, prefix="/api")
+app.include_router(word.router, prefix="/api")
 
 # Mount static files for exports
 os.makedirs("exports", exist_ok=True)

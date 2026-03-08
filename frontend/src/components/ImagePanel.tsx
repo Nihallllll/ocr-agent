@@ -19,13 +19,17 @@ const ImagePanel = () => {
     setSelectionMode,
     textModel,
     setTextModel,
+    formulaModel,
+    setFormulaModel,
     setExtractionResult,
     setIsExtracting,
     isExtracting,
     darkMode,
+    setOutputFormat,
   } = useStore();
 
   const [showModelDropdown, setShowModelDropdown] = useState(false);
+  const [showFormulaModelDropdown, setShowFormulaModelDropdown] = useState(false);
 
   // Initialize Fabric.js canvas
   useEffect(() => {
@@ -217,22 +221,29 @@ const ImagePanel = () => {
       const croppedImage = tempCanvas.toDataURL('image/png');
 
       // Call OCR API
-      const model = selectionMode === 'formula' ? 'pix2tex' : textModel;
+      const model = selectionMode === 'formula' ? formulaModel : textModel;
+      console.log('[ImagePanel] Calling OCR API:', { model, selectionMode });
       const result = await ocrApi.extract(croppedImage, model, selectionMode);
+      console.log('[ImagePanel] OCR Result:', result);
       
       setExtractionResult(result);
+      
+      // Auto-switch to preview mode for formulas
+      if (selectionMode === 'formula' && result.success) {
+        setOutputFormat('preview');
+      }
     } catch (error) {
       console.error('Extraction error:', error);
       setExtractionResult({
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error occurred',
-        model_used: selectionMode === 'formula' ? 'pix2tex' : textModel,
+            model_used: selectionMode === 'formula' ? formulaModel : textModel,
         extraction_type: selectionMode,
       });
     } finally {
       setIsExtracting(false);
     }
-  }, [uploadedImage, selectionMode, textModel, setExtractionResult, setIsExtracting]);
+  }, [uploadedImage, selectionMode, textModel, formulaModel, setExtractionResult, setIsExtracting, setOutputFormat]);
 
   // Handle file upload
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -299,31 +310,66 @@ const ImagePanel = () => {
               className="flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-sm font-medium transition-colors"
             >
               <Settings className="w-4 h-4" />
-              {textModel === 'paddleocr' ? 'PaddleOCR' : 'EasyOCR'}
+              {textModel === 'paddleocr' ? 'PaddleOCR' : textModel === 'easyocr' ? 'EasyOCR' : 'Pix2Text'}
             </button>
             {showModelDropdown && (
-              <div className="absolute top-full left-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-10">
+              <div className="absolute top-full left-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-10 min-w-[140px]">
                 <button
-                  onClick={() => {
-                    setTextModel('paddleocr');
-                    setShowModelDropdown(false);
-                  }}
+                  onClick={() => { setTextModel('easyocr'); setShowModelDropdown(false); }}
+                  className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded-t-lg ${
+                    textModel === 'easyocr' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''
+                  }`}
+                >
+                  EasyOCR
+                </button>
+                <button
+                  onClick={() => { setTextModel('paddleocr'); setShowModelDropdown(false); }}
                   className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${
-                    textModel === 'paddleocr' ? 'text-primary-600 dark:text-primary-400' : ''
+                    textModel === 'paddleocr' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''
                   }`}
                 >
                   PaddleOCR
                 </button>
                 <button
-                  onClick={() => {
-                    setTextModel('easyocr');
-                    setShowModelDropdown(false);
-                  }}
-                  className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${
-                    textModel === 'easyocr' ? 'text-primary-600 dark:text-primary-400' : ''
+                  onClick={() => { setTextModel('pix2text'); setShowModelDropdown(false); }}
+                  className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded-b-lg ${
+                    textModel === 'pix2text' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''
                   }`}
                 >
-                  EasyOCR
+                  Pix2Text
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Formula Model Selection (only for formula mode) */}
+        {selectionMode === 'formula' && (
+          <div className="relative">
+            <button
+              onClick={() => setShowFormulaModelDropdown(!showFormulaModelDropdown)}
+              className="flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-sm font-medium transition-colors"
+            >
+              <Settings className="w-4 h-4" />
+              {formulaModel === 'pix2tex' ? 'pix2tex' : 'Pix2Text'}
+            </button>
+            {showFormulaModelDropdown && (
+              <div className="absolute top-full left-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-10 min-w-[140px]">
+                <button
+                  onClick={() => { setFormulaModel('pix2tex'); setShowFormulaModelDropdown(false); }}
+                  className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded-t-lg ${
+                    formulaModel === 'pix2tex' ? 'text-green-600 dark:text-green-400 font-medium' : ''
+                  }`}
+                >
+                  pix2tex
+                </button>
+                <button
+                  onClick={() => { setFormulaModel('pix2text'); setShowFormulaModelDropdown(false); }}
+                  className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded-b-lg ${
+                    formulaModel === 'pix2text' ? 'text-green-600 dark:text-green-400 font-medium' : ''
+                  }`}
+                >
+                  Pix2Text
                 </button>
               </div>
             )}

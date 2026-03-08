@@ -42,14 +42,14 @@ async def extract_content(request: OCRRequest):
             )
         
         elif request.extraction_type == "formula":
-            latex, mathml, error = extract_formula(request.image_data)
+            latex, mathml, error = extract_formula(request.image_data, model=request.model)
             
             if error:
                 logger.error(f"Formula extraction failed: {error}")
                 return OCRResponse(
                     success=False,
                     error=error,
-                    model_used="pix2tex",
+                    model_used=request.model,
                     extraction_type=request.extraction_type
                 )
             
@@ -59,7 +59,7 @@ async def extract_content(request: OCRRequest):
                 latex=latex,
                 mathml=mathml,
                 text=latex,  # Also provide latex as text
-                model_used="pix2tex",
+                model_used=request.model,
                 extraction_type=request.extraction_type
             )
         
@@ -93,14 +93,26 @@ async def get_available_models():
                 "description": "Best for general text recognition",
                 "available": availability.get("paddleocr", False)
             },
+            {
+                "id": "pix2text",
+                "name": "Pix2Text (Text)",
+                "description": "Breezedeus Pix2Text — handles text + mixed content",
+                "available": availability.get("pix2text", False)
+            },
         ],
         "formula_models": [
             {
                 "id": "pix2tex", 
                 "name": "pix2tex", 
-                "description": "LaTeX formula recognition",
+                "description": "LaTeX formula recognition (lukas-blecher)",
                 "available": availability.get("pix2tex", False)
-            }
+            },
+            {
+                "id": "pix2text",
+                "name": "Pix2Text (Formula)",
+                "description": "Breezedeus Pix2Text — high-quality LaTeX formula recognition",
+                "available": availability.get("pix2text", False)
+            },
         ]
     }
 
